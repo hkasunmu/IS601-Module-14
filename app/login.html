@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Module 14 - Login</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #243247;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 340px;
+            box-shadow: 0 4px 15px #0002;
+        }
+
+        h1, h2 {
+            text-align: center;
+        }
+
+        h1 {
+            color: #17365d;
+            font-size: 24px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            margin-top: 20px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        #message {
+            margin-top: 15px;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+
+        a {
+            color: #2563eb;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>IS601 Module 14</h1>
+        <h2>Login</h2>
+
+        <form id="loginForm">
+
+            <label for="email">Email</label>
+
+            <input
+                id="email"
+                type="email"
+                autocomplete="email"
+                required
+            >
+
+            <label for="password">Password</label>
+
+            <input
+                id="password"
+                type="password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit" id="loginButton">
+                Login
+            </button>
+
+        </form>
+
+        <p id="message" role="status"></p>
+
+        <p>
+            Don't have an account?
+            <a href="/register.html">Register here</a>
+        </p>
+
+    </div>
+
+    <script>
+
+        document.getElementById("loginForm")
+            .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const email =
+                document.getElementById("email").value;
+
+            const password =
+                document.getElementById("password").value;
+
+            const message =
+                document.getElementById("message");
+
+            const button =
+                document.getElementById("loginButton");
+
+            message.textContent = "";
+            message.className = "";
+
+            localStorage.removeItem("access_token");
+
+            button.disabled = true;
+
+            try {
+
+                const response = await fetch("/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        email,
+                        password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.access_token) {
+
+                    const profileResponse = await fetch("/me", {
+                        headers: {
+                            "Authorization":
+                                "Bearer " + data.access_token
+                        }
+                    });
+
+                    if (profileResponse.ok) {
+
+                        const profile =
+                            await profileResponse.json();
+
+                        localStorage.setItem(
+                            "access_token",
+                            data.access_token
+                        );
+
+                        message.className = "success";
+
+                        message.textContent =
+                            "Login successful! Welcome, " +
+                            profile.username;
+
+                        window.location.href = "/dashboard.html";
+
+                    } else {
+
+                        localStorage.removeItem("access_token");
+
+                        message.className = "error";
+
+                        message.textContent =
+                            "Authentication failed.";
+                    }
+
+                } else {
+
+                    message.className = "error";
+
+                    message.textContent =
+                        "Invalid email or password.";
+                }
+
+            } catch (error) {
+
+                localStorage.removeItem("access_token");
+
+                message.className = "error";
+
+                message.textContent =
+                    "Unable to connect to server.";
+
+            } finally {
+
+                button.disabled = false;
+            }
+        });
+
+    </script>
+
+</body>
+</html>
+

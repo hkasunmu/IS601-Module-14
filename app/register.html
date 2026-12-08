@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Module 13 - Register</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 340px;
+            box-shadow: 0 4px 15px #0002;
+        }
+        h2 { text-align: center; }
+        label { display: block; margin-top: 15px; }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+        #message { margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Create Account</h2>
+        <form id="registerForm">
+            <label for="username">Username</label>
+            <input id="username" required minlength="3">
+
+            <label for="email">Email</label>
+            <input id="email" type="email" required>
+
+            <label for="password">Password</label>
+            <input id="password" type="password"
+                   required minlength="8">
+
+            <label for="confirmPassword">
+                Confirm Password
+            </label>
+            <input id="confirmPassword"
+                   type="password" required>
+
+            <button type="submit">Register</button>
+        </form>
+        <p id="message" role="status"></p>
+        <p>Already registered?
+            <a href="/login.html">Login here</a>
+        </p>
+    </div>
+
+    <script>
+        document.getElementById("registerForm")
+          .addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const message = document.getElementById("message");
+            const username = document.getElementById("username").value;
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+            const confirm = document.getElementById("confirmPassword").value;
+
+            if (password !== confirm) {
+                message.textContent = "Passwords do not match.";
+                return;
+            }
+
+            try {
+                const response = await fetch("/register", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username, email, password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    message.textContent = "Registration successful!";
+                    if (data.access_token) {
+                        localStorage.setItem(
+                            "access_token", data.access_token
+                        );
+                    }
+                } else {
+                    message.textContent =
+                        typeof data.detail === "string"
+                        ? data.detail
+                        : "Registration failed. Check your information.";
+                }
+            } catch (error) {
+                message.textContent = "Unable to connect to server.";
+            }
+        });
+    </script>
+</body>
+</html>
